@@ -19,6 +19,11 @@ impl Post {
     pub fn is_published() -> Condition {
         Post::published_at.is_not_null() & Post::published_at.le(laravel::now())
     }
+
+    pub fn is_visible(&self) -> bool {
+        self.published_at
+            .is_some_and(|at| at <= laravel::now().timestamp())
+    }
 }
 
 impl Hooks for Post {

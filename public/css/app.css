@@ -1,0 +1,134 @@
+/* Rust Notes: one small stylesheet, no build step. */
+
+:root {
+    --bg: #faf8f5;
+    --surface: #ffffff;
+    --text: #1f1d1a;
+    --muted: #6f6a63;
+    --line: #e7e2da;
+    --accent: #b7410e;
+    --accent-soft: #f6e7df;
+    --danger: #b3261e;
+    --ok-bg: #e8f3ea;
+    --ok-text: #1e5b2d;
+    --radius: 10px;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #171513;
+        --surface: #1f1c1a;
+        --text: #ece7e1;
+        --muted: #a39b91;
+        --line: #332f2b;
+        --accent: #f08a5d;
+        --accent-soft: #3a2a22;
+        --danger: #f2827a;
+        --ok-bg: #1d3324;
+        --ok-text: #a8dcb3;
+    }
+}
+
+* { box-sizing: border-box; }
+
+body {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 0 1.25rem 2rem;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+h1, h2, h3 { line-height: 1.25; letter-spacing: -0.01em; }
+h1 { font-size: 2rem; margin: 1.5rem 0 .5rem; }
+
+/* Header and footer */
+header.site, footer.site { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; }
+header.site { padding: 1.1rem 0; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
+header.site a { text-decoration: none; color: var(--muted); }
+header.site a:hover { color: var(--accent); }
+header.site form { margin: 0; }
+.brand { margin-right: auto; font-weight: 800; font-size: 1.15rem; color: var(--text) !important; }
+.brand::before { content: "●"; color: var(--accent); margin-right: .45rem; font-size: .8em; vertical-align: .1em; }
+footer.site { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; justify-content: space-between; }
+
+/* Buttons and forms */
+button {
+    font: inherit; font-size: .9rem; cursor: pointer;
+    padding: .45rem .95rem; border-radius: 999px;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+}
+button:hover { filter: brightness(1.08); }
+header.site button, td button { background: transparent; color: var(--muted); border-color: var(--line); padding: .3rem .8rem; }
+header.site button:hover, td button:hover { color: var(--accent); border-color: var(--accent); }
+
+label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .3rem; }
+label:has(input[type=checkbox]) { font-weight: 400; display: flex; gap: .5rem; align-items: center; }
+input[type=text], input[type=email], input[type=password], input[type=search], input[type=file], textarea {
+    width: 100%; padding: .6rem .75rem; font: inherit;
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface); color: var(--text);
+}
+input:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+textarea { min-height: 12rem; line-height: 1.5; }
+form p { margin: 0 0 1rem; }
+.error { display: block; color: var(--danger); font-size: .85rem; margin-top: .3rem; }
+.flash { background: var(--ok-bg); color: var(--ok-text); padding: .7rem 1rem; border-radius: var(--radius); }
+
+/* Post list */
+.card { padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+.card h2 { font-size: 1.3rem; margin: 0 0 .25rem; }
+.card h2 a { color: var(--text); text-decoration: none; }
+.card h2 a:hover { color: var(--accent); }
+.card p { margin: .5rem 0; color: var(--muted); }
+time { color: var(--muted); font-size: .85rem; }
+
+/* Tags */
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .6rem 0 0; }
+.tags a, .tag-cloud a {
+    display: inline-block; padding: .1rem .65rem; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); text-decoration: none; font-size: .8rem;
+}
+.tag-cloud { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.5rem; }
+.tag-cloud small { color: var(--muted); }
+
+/* Pagination */
+.pagination { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 2rem; }
+.pagination a, .pagination span {
+    padding: .3rem .75rem; border-radius: 999px; border: 1px solid var(--line);
+    text-decoration: none; font-size: .9rem; color: var(--muted);
+}
+.pagination a:hover { border-color: var(--accent); color: var(--accent); }
+.pagination [aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* A single post */
+.post .body { margin-top: 1.5rem; }
+.post .body img { max-width: 100%; }
+.cover { width: 100%; border-radius: var(--radius); margin-top: 1rem; }
+.cover-thumb { max-width: 12rem; display: block; border-radius: 6px; }
+code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft); padding: .1em .35em; border-radius: 4px; }
+pre { background: #1f1d1a; color: #ece7e1; padding: 1rem 1.1rem; border-radius: var(--radius); overflow-x: auto; }
+pre code { background: none; padding: 0; color: inherit; }
+blockquote { margin: 1rem 0; padding: .2rem 1rem; border-left: 3px solid var(--accent); color: var(--muted); }
+
+/* Admin tables */
+table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td, th { text-align: left; padding: .65rem .8rem; border-bottom: 1px solid var(--line); }
+td form { display: inline; }
+
+/* Subscribe form in the footer */
+.subscribe { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.subscribe input[type=email] { width: 16rem; padding: .4rem .7rem; }
+
+/* Comments */
+.comments { margin-top: 3rem; }
+.comments ul { list-style: none; padding: 0; }
+.comment { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; margin: .8rem 0; }
+.comment p { margin: .2rem 0; }
+.comments form { display: grid; gap: .6rem; }
+.comments form button { justify-self: start; }
