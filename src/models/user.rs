@@ -16,6 +16,9 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+    /// SHA-256 of the API token. The token itself is shown once and never stored.
+    #[serde(skip)]
+    pub api_token: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
