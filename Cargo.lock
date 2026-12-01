@@ -315,6 +315,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "tracing",
+ "translit",
 ]
 
 [[package]]
@@ -3726,6 +3727,15 @@ dependencies = [
  "tracing-core",
  "tracing-log",
  "tracing-serde",
+]
+
+[[package]]
+name = "translit"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c7d1fcf46742aa7278bd516f254cca8a8a1fc61cb7d1aa4a8f2e8d9fcd426df1"
+dependencies = [
+ "aho-corasick",
 ]
 
 [[package]]
