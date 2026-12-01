@@ -39,7 +39,7 @@ pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
     rate_limit::clear(&key).await?;
     auth.login(&user).remember(login.remember).await?;
 
-    Ok(Redirect::intended(admin::dashboard::show, ()))
+    Ok(Redirect::intended(admin::posts::index, ()))
 }
 
 pub async fn destroy(auth: Auth<User>) -> laravel::Result<Redirect> {
