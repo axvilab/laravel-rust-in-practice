@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{ head() }}
     <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/htmx-2.0.4.min.js" defer></script>
     <link rel="alternate" type="application/rss+xml" title="{{ app_name }}" href="{{ url("/feed.xml") }}">
 </head>
-<body>
+<body hx-headers='{"X-CSRF-TOKEN": "{{ csrf_token() }}"}'>
     <header class="site">
         <a class="brand" href="{{ url("/") }}">{{ app_name }}</a>
+        <a href="{{ url("/search") }}">Search</a>
         {% if current_user %}
             <a href="{{ route("admin::posts::index") }}">Admin</a>
             <form method="POST" action="/logout">

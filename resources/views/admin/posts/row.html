@@ -1,0 +1,21 @@
+<tr id="post-{{ post.id }}">
+    <td><a href="{{ route("admin::posts::edit", post.slug) }}">{{ post.title }}</a></td>
+    <td>
+        {% if post.published_at %}
+            published
+            <button hx-delete="{{ route("published_posts::destroy", post.slug) }}"
+                    hx-target="#post-{{ post.id }}" hx-swap="outerHTML">Unpublish</button>
+        {% else %}
+            draft
+            <button hx-post="{{ route("published_posts::store", post.slug) }}"
+                    hx-target="#post-{{ post.id }}" hx-swap="outerHTML">Publish</button>
+        {% endif %}
+    </td>
+    <td>
+        <form method="POST" action="{{ route("admin::posts::destroy", post.slug) }}">
+            {{ csrf_field() }}
+            <input type="hidden" name="_method" value="DELETE">
+            <button type="submit">Delete</button>
+        </form>
+    </td>
+</tr>

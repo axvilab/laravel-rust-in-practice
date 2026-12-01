@@ -4,12 +4,13 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
-use crate::http::handlers::{feeds, posts, sessions, subscribers, tags};
+use crate::http::handlers::{feeds, posts, search, sessions, subscribers, tags};
 
 pub fn routes(route: &mut Router) {
     route.get("/", posts::index);
     route.get("/posts/{post}", posts::show);
     route.get("/tags/{tag}", tags::show);
+    route.get("/search", search::index);
     route.post("/subscribers", subscribers::store);
     route.get("/feed.xml", feeds::rss);
     route.get("/sitemap.xml", feeds::sitemap);
@@ -27,8 +28,12 @@ pub fn routes(route: &mut Router) {
         route.with_head(Head::new().robots(Robots::None)).prefix("/admin").group(|route| {
             use crate::http::handlers::admin::posts;
 
+            use crate::http::handlers::admin::published_posts;
+
             route.redirect("/", "/admin/posts");
             resource!(posts).except([Action::Show]);
+            route.post("/posts/{post}/published", published_posts::store);
+            route.delete("/posts/{post}/published", published_posts::destroy);
         });
     });
 
