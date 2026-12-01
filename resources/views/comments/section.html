@@ -1,0 +1,32 @@
+<section class="comments">
+    <h2>Comments</h2>
+
+    <ul id="comments">
+        {% for comment in post.comments %}
+            {% include "comments.item" %}
+        {% endfor %}
+    </ul>
+
+    {% include "comments.form" %}
+</section>
+
+{% if realtime.key %}
+    <script src="/js/pusher-8.4.0.min.js"></script>
+    <script>
+        const pusher = new Pusher({{ realtime.key|js }}, {
+            wsHost: {{ realtime.host|js }},
+            wsPort: {{ realtime.port|js }},
+            wssPort: {{ realtime.port|js }},
+            forceTLS: {{ (realtime.scheme == "https")|js }},
+            enabledTransports: ["ws", "wss"],
+            cluster: "",
+        });
+
+        pusher.subscribe({{ ("posts." ~ post.id)|js }}).bind("comment.posted", (event) => {
+            // Our own comment is already on the page: htmx put it there
+            if (!document.getElementById("comment-" + event.comment_id)) {
+                document.getElementById("comments").insertAdjacentHTML("beforeend", event.html);
+            }
+        });
+    </script>
+{% endif %}

@@ -2,6 +2,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::head::{Head, OgType, Robots};
 use laravel::{Application, model};
 
+use crate::config::realtime::Realtime;
 use crate::http::middleware::share_current_user;
 use crate::models::User;
 use crate::routes;
@@ -31,6 +32,9 @@ pub fn configure() -> ApplicationBuilder {
             );
 
             head.errors(Head::new().robots([Robots::NoIndex, Robots::Follow]));
+        })
+        .with_views(|views, config| {
+            views.share("realtime", config.section::<Realtime>().clone());
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {

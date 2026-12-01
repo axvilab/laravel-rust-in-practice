@@ -1,16 +1,22 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
+use laravel::feature::RequireFeature;
 use laravel::head::{Head, Robots};
-use laravel::http::middleware::PreventRequestForgery;
+use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
-use crate::http::handlers::{feeds, posts, search, sessions, subscribers, tags};
+use crate::features;
+use crate::http::handlers::{comments, feeds, posts, search, sessions, subscribers, tags};
 
 pub fn routes(route: &mut Router) {
     route.get("/", posts::index);
     route.get("/posts/{post}", posts::show);
     route.get("/tags/{tag}", tags::show);
     route.get("/search", search::index);
+    route
+        .post("/posts/{post}/comments", comments::store)
+        .middleware(RequireFeature::new(features::comments))
+        .middleware(Throttle::per_minute(10).bucket("comments"));
     route.post("/subscribers", subscribers::store);
     route.get("/feed.xml", feeds::rss);
     route.get("/sitemap.xml", feeds::sitemap);

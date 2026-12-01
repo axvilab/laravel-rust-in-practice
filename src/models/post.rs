@@ -2,14 +2,14 @@ use laravel::auth::{Access, policy};
 use laravel::db::Condition;
 use laravel::head::schema::{BlogPosting, Person};
 use laravel::head::{Head, OgImage, OgType};
-use laravel::model::{BelongsTo, BelongsToMany, Draft, Faker, Hooks, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, BelongsToMany, HasMany, Draft, Faker, Hooks, IntoCreate, create, factory, model};
 use laravel::db::Builder;
 use laravel::prelude::*;
 use laravel::search::Searchable;
 use laravel::storage;
 use laravel::time::Timestamp;
 
-use crate::models::{Tag, User};
+use crate::models::{Comment, Tag, User};
 
 #[model(hooks, searchable, route_key = "slug")]
 pub struct Post {
@@ -32,6 +32,8 @@ pub struct Post {
     pub user: BelongsTo<Option<User>>,
     #[belongs_to_many]
     pub tags: BelongsToMany<Tag>,
+    #[has_many]
+    pub comments: HasMany<Comment>,
 }
 
 impl Post {
