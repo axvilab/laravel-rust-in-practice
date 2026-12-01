@@ -2,6 +2,7 @@ use laravel::model::create;
 use laravel::prelude::*;
 
 use crate::models::Subscriber;
+use crate::workflows::ConfirmSubscription;
 
 #[laravel::input(fills = Subscriber)]
 #[validate(anyone, form = "subscribe")]
@@ -17,7 +18,9 @@ pub struct Subscribe {
 }
 
 pub async fn store(Valid(input): Valid<Subscribe>) -> laravel::Result<Redirect> {
-    create!(Subscriber { ..input }).await?;
+    let subscriber = create!(Subscriber { ..input }).await?;
 
-    Ok(Redirect::back().with("status", "Thanks! New posts will come to your inbox."))
+    ConfirmSubscription { subscriber_id: subscriber.id }.start().await?;
+
+    Ok(Redirect::back().with("status", "Almost done: check your inbox and confirm the subscription."))
 }

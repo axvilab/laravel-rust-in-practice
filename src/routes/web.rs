@@ -1,12 +1,12 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::feature::RequireFeature;
 use laravel::head::{Head, Robots};
-use laravel::http::middleware::{PreventRequestForgery, Throttle};
+use laravel::http::middleware::{PreventRequestForgery, Throttle, ValidateSignature};
 use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use crate::features;
-use crate::http::handlers::{comments, feeds, posts, search, sessions, subscribers, tags};
+use crate::http::handlers::{comments, feeds, posts, search, sessions, subscribers, subscriptions, tags};
 
 pub fn routes(route: &mut Router) {
     route.get("/", posts::index);
@@ -17,7 +17,13 @@ pub fn routes(route: &mut Router) {
         .post("/posts/{post}/comments", comments::store)
         .middleware(RequireFeature::new(features::comments))
         .middleware(Throttle::per_minute(10).bucket("comments"));
-    route.post("/subscribers", subscribers::store);
+    route
+        .post("/subscribers", subscribers::store)
+        .middleware(Throttle::per_minute(5).bucket("subscribe"));
+    route.middleware(ValidateSignature).group(|route| {
+        route.get("/subscriptions/{subscriber}", subscriptions::show);
+        route.post("/subscriptions/{subscriber}", subscriptions::store);
+    });
     route.get("/feed.xml", feeds::rss);
     route.get("/sitemap.xml", feeds::sitemap);
 

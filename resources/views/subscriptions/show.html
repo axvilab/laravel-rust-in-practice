@@ -1,0 +1,11 @@
+{% extends "layouts.app" %}
+
+{% block content %}
+    <h1>Confirm your subscription</h1>
+    <p>Send new posts to <strong>{{ email }}</strong>?</p>
+
+    <form method="POST" action="{{ action }}">
+        {{ csrf_field() }}
+        <button type="submit">Yes, confirm</button>
+    </form>
+{% endblock %}
