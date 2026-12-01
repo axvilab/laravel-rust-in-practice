@@ -1,0 +1,10 @@
+{% from "components.tags" import tag_list %}
+
+{% macro post_card(post) %}
+    <article class="card">
+        <h2><a href="{{ route("posts::show", post.slug) }}">{{ post.title }}</a></h2>
+        <time>{{ post.published_at|date }}</time>
+        {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+        {{ tag_list(post.tags) }}
+    </article>
+{% endmacro %}

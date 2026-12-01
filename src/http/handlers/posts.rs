@@ -3,11 +3,12 @@ use laravel::view::{Html, View};
 
 use crate::models::Post;
 
-const PER_PAGE: u64 = 10;
+pub const PER_PAGE: u64 = 10;
 
 pub async fn index() -> laravel::Result<View> {
     let posts = Post::query()
         .filter(Post::is_published())
+        .with(Post::tags)
         .order_by(Post::published_at.desc())
         .order_by(Post::id.desc())
         .paginate(PER_PAGE)
@@ -16,8 +17,10 @@ pub async fn index() -> laravel::Result<View> {
     Ok(view("posts.index", data! { posts }))
 }
 
-pub async fn show(post: Post) -> laravel::Result<View> {
+pub async fn show(mut post: Post) -> laravel::Result<View> {
     laravel::abort_if(!post.is_visible(), 404)?;
+
+    post.load(Post::tags).await?;
 
     let body = Html::raw(markdown::to_html(&post.body));
 
