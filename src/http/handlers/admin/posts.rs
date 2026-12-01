@@ -1,4 +1,5 @@
 use laravel::db;
+use laravel::head::{self, Head};
 use laravel::http::UploadedFile;
 use laravel::storage;
 use laravel::prelude::*;
@@ -58,10 +59,14 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
         .get()
         .await?;
 
+    head::merge(Head::new().title("My posts"));
+
     Ok(view("admin.posts.index", data! { posts }))
 }
 
 pub async fn create() -> View {
+    head::merge(Head::new().title("New post"));
+
     view("admin.posts.form", data! { form => FormValues::default(), post => () })
 }
 
@@ -106,6 +111,8 @@ pub async fn edit(Authenticated(user): Authenticated<User>, mut post: Post) -> l
         cover_path: post.cover_path.clone(),
         tags: post.tags.iter().map(|tag| tag.name.as_str()).collect::<Vec<_>>().join(", "),
     };
+
+    head::merge(Head::new().title("Edit post"));
 
     Ok(view("admin.posts.form", data! { form, post }))
 }
