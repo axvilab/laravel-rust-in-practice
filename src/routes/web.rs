@@ -40,7 +40,10 @@ pub fn routes(route: &mut Router) {
         route.with_head(Head::new().robots(Robots::None)).prefix("/admin").group(|route| {
             use crate::http::handlers::admin::posts;
 
-            use crate::http::handlers::admin::published_posts;
+            use crate::http::handlers::admin::{dashboard, drafts, published_posts};
+
+            route.get("/dashboard", dashboard::show);
+            route.post("/drafts", drafts::store);
 
             route.redirect("/", "/admin/posts");
             resource!(posts).except([Action::Show]);

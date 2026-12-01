@@ -1,9 +1,9 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::head::{Head, OgType, Robots};
-use laravel::{Application, model};
+use laravel::{Application, inertia, model};
 
 use crate::config::realtime::Realtime;
-use crate::http::middleware::share_current_user;
+use crate::http::middleware::{HandleInertiaRequests, share_current_user};
 use crate::models::User;
 use crate::routes;
 
@@ -38,7 +38,8 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
-                web.append(share_current_user);
+                web.append(inertia::middleware(HandleInertiaRequests))
+                    .append(share_current_user);
             });
         })
 }
