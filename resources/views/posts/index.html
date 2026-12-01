@@ -3,6 +3,14 @@
 {% from "components.post_card" import post_card %}
 
 {% block content %}
+    {% if tags %}
+        <nav class="tag-cloud">
+            {% for tag in tags %}
+                <a href="{{ url("/tags/" ~ tag.slug) }}">#{{ tag.name }} <small>{{ tag.posts_count }}</small></a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+
     {% for post in posts.data %}
         {{ post_card(post) }}
     {% else %}
