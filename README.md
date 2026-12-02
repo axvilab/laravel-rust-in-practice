@@ -1,6 +1,7 @@
 # Rust Notes: a blog on Laravel Rust
 
-Companion code for the book "Laravel Rust in Practice" by Vitaly Ax.
+Companion code for the book [Laravel Rust in Practice](https://leanpub.com/laravel-rust-in-practice) by Vitaly Ax:
+a real blog with the official Laravel for Rust, from `laravel new` to your own server. The first three chapters are a free sample.
 Every chapter has its own tag: `step-01-new` … `step-18-deploy`.
 
 Checked on `laravel-rust 0.1.4` (pinned in `Cargo.toml`).
