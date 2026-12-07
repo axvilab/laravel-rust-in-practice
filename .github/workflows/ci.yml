@@ -1,0 +1,65 @@
+name: CI
+
+# The book's code at main and at every chapter tag builds and passes its tests.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    outputs:
+      refs: ${{ steps.refs.outputs.refs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: refs
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo 'refs=["${{ github.sha }}"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "refs=$( (echo main; git tag --list 'step-*') | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    needs: refs
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ${{ fromJson(needs.refs.outputs.refs) }}
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rust_notes
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Front-end build
+        run: if [ -f package.json ]; then npm ci && npm run build; fi
+      - run: cp .env.example .env
+      - run: cargo run -- key:generate
+      - run: cargo test
