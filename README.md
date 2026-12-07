@@ -2,6 +2,7 @@
 
 Companion code for the book [Laravel Rust in Practice](https://leanpub.com/laravel-rust-in-practice) by Vitaly Ax:
 a real blog with the official Laravel for Rust, from `laravel new` to your own server. The first three chapters are a free sample.
+The book's [launch video and Q&A with the author](https://leanpub.com/launch/leanpub/120-laravel-rust-in-practice) are on Leanpub.
 Every chapter has its own tag: `step-01-new` … `step-18-deploy`.
 
 Checked on `laravel-rust 0.1.4` (pinned in `Cargo.toml`).
