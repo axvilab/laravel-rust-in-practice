@@ -1,0 +1,54 @@
+# docker compose up -d postgres
+# docker compose run --rm app ./blog migrate --force
+# docker compose up -d --build
+x-app: &app
+  build: .
+  image: rust-notes
+  env_file: .env.production
+  volumes:
+    - storage:/app/storage
+  depends_on:
+    postgres:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:18
+    env_file: .env.production
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rust_notes -d rust_notes"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    <<: *app
+    # Only the reverse proxy on this server talks to the app: never publish it to the world,
+    # because the app trusts X-Forwarded-* headers from Docker's network (src/app.rs)...
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  worker:
+    <<: *app
+    command: ["./blog", "queue:work"]
+
+  scheduler:
+    <<: *app
+    command: ["./blog", "schedule:work"]
+
+  # WebSockets for live comments. `reverb:start` is a development server (one process, state in
+  # memory), so production runs WSBro: a Pusher-protocol server in one small binary. The app talks
+  # to it through the same REVERB_* settings, as it would to Reverb...
+  websockets:
+    image: ghcr.io/axvilab/wsbro:0.2.0
+    env_file: .env.production
+    ports:
+      - "127.0.0.1:8080:6001"
+    restart: unless-stopped
+
+volumes:
+  storage:
+  postgres:
