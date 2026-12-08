@@ -5,7 +5,7 @@ use crate::models::{Post, Tag, User};
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
-    create!(User::factory() {
+    let author = create!(User::factory() {
         name: "Test User",
         email: "test@example.com",
     })
@@ -16,10 +16,11 @@ pub async fn database() -> laravel::Result<()> {
     Post::factory()
         .published()
         .count(12)
+        .for_(Post::user, &author)
         .has(Post::tags, &tags[..2])
         .create()
         .await?;
-    Post::factory().count(3).create().await?;
+    Post::factory().count(3).for_(Post::user, &author).create().await?;
 
     Ok(())
 }

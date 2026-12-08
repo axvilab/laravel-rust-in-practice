@@ -1,13 +1,14 @@
 use laravel::db::Condition;
-use laravel::model::{BelongsToMany, Draft, Faker, Hooks, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, BelongsToMany, Draft, Faker, Hooks, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 
-use crate::models::Tag;
+use crate::models::{Tag, User};
 
 #[model(hooks, route_key = "slug")]
 pub struct Post {
     pub id: i64,
+    pub user_id: Option<i64>,
     pub title: String,
     pub slug: String,
     pub excerpt: Option<String>,
@@ -16,6 +17,8 @@ pub struct Post {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
+    #[belongs_to]
+    pub user: BelongsTo<Option<User>>,
     #[belongs_to_many]
     pub tags: BelongsToMany<Tag>,
 }
