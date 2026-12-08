@@ -1,0 +1,11 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ post.title }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+    <article class="post">
+        <h1>{{ post.title }}</h1>
+        <time>{{ post.published_at|date }}</time>
+        <div class="body">{{ body }}</div>
+    </article>
+{% endblock %}
