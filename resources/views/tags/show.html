@@ -1,0 +1,17 @@
+{% extends "layouts.app" %}
+{% from "components.pagination" import pagination %}
+{% from "components.post_card" import post_card %}
+
+{% block title %}#{{ tag.name }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+    <h1>#{{ tag.name }}</h1>
+
+    {% for post in posts.data %}
+        {{ post_card(post) }}
+    {% else %}
+        <p>Nothing published with this tag yet.</p>
+    {% endfor %}
+
+    {{ pagination(posts) }}
+{% endblock %}
