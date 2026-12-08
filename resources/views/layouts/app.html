@@ -15,6 +15,7 @@
         <a href="{{ url("/search") }}">Search</a>
         {% if current_user %}
             <a href="{{ route("admin::posts::index") }}">Admin</a>
+            <a href="{{ url("/admin/dashboard") }}">Dashboard</a>
             <form method="POST" action="/logout">
                 {{ csrf_field() }}
                 <button type="submit">Log out ({{ current_user.name }})</button>
