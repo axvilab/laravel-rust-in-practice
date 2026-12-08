@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{{ app_name }}{% endblock %}</title>
     <link rel="stylesheet" href="/css/app.css">
+    <link rel="alternate" type="application/rss+xml" title="{{ app_name }}" href="{{ url("/feed.xml") }}">
 </head>
 <body>
     <header class="site">
