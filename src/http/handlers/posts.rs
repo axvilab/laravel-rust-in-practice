@@ -2,6 +2,7 @@ use laravel::prelude::*;
 use laravel::view::{Html, View};
 
 use crate::models::Post;
+use crate::support::blog_cache;
 
 pub const PER_PAGE: u64 = 10;
 
@@ -14,7 +15,9 @@ pub async fn index() -> laravel::Result<View> {
         .paginate(PER_PAGE)
         .await?;
 
-    Ok(view("posts.index", data! { posts }))
+    let tags = blog_cache::tag_cloud().await?;
+
+    Ok(view("posts.index", data! { posts, tags }))
 }
 
 pub async fn show(mut post: Post) -> laravel::Result<View> {
