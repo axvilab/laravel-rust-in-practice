@@ -7,6 +7,7 @@
     <article class="post">
         <h1>{{ post.title }}</h1>
         <time>{{ post.published_at|date }}</time>
+        {% if post.user %}· {{ post.user.name }}{% endif %}
         {{ tag_list(post.tags) }}
         <div class="body">{{ body }}</div>
     </article>
