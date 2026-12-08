@@ -15,6 +15,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
+            auth.tokens().prefix("notes_");
         })
         .with_routing(|routing, _| {
             routing
