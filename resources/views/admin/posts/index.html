@@ -7,17 +7,7 @@
     <table>
         <tr><th>Title</th><th>Status</th><th></th></tr>
         {% for post in posts %}
-            <tr>
-                <td><a href="{{ route("admin::posts::edit", post.slug) }}">{{ post.title }}</a></td>
-                <td>{{ "published" if post.published_at else "draft" }}</td>
-                <td>
-                    <form method="POST" action="{{ route("admin::posts::destroy", post.slug) }}">
-                        {{ csrf_field() }}
-                        <input type="hidden" name="_method" value="DELETE">
-                        <button type="submit">Delete</button>
-                    </form>
-                </td>
-            </tr>
+            {% include "admin.posts.row" %}
         {% else %}
             <tr><td colspan="3">No posts yet.</td></tr>
         {% endfor %}
