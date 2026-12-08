@@ -5,4 +5,5 @@ pub mod posts;
 pub mod search;
 pub mod sessions;
 pub mod subscribers;
+pub mod subscriptions;
 pub mod tags;

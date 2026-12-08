@@ -1,0 +1,9 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>One more step</h1>
+    <p>Someone (hopefully you) subscribed this address to new posts. Confirm within three days, or we'll forget it.</p>
+
+    {{ mail.button("Confirm subscription", url) }}
+{% endblock %}
