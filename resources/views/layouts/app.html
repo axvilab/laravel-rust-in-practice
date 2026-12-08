@@ -9,6 +9,15 @@
 <body>
     <header class="site">
         <a class="brand" href="{{ route("posts::index") }}">{{ app_name }}</a>
+        {% if current_user %}
+            <a href="/admin">Admin</a>
+            <form method="POST" action="/logout">
+                {{ csrf_field() }}
+                <button type="submit">Log out ({{ current_user.name }})</button>
+            </form>
+        {% else %}
+            <a href="/login">Log in</a>
+        {% endif %}
     </header>
     <main>
         {% block content %}{% endblock %}
