@@ -8,6 +8,7 @@ use serde::Serialize;
 
 use crate::jobs::NotifySubscribers;
 use crate::models::{Post, PostPolicy, Tag, User};
+use crate::support::blog_cache;
 
 #[laravel::input(fills = Post)]
 #[validate(authenticated)]
@@ -176,7 +177,13 @@ async fn sync_tags(post: &Post, list: &str) -> laravel::Result<()> {
     let tags = Tag::from_list(list).await?;
     let ids: Vec<i64> = tags.iter().map(|tag| tag.id).collect();
 
-    post.tags().sync(&ids).await?;
+    let changes = post.tags().sync(&ids).await?;
+
+    // Tags live in post_tag, so changing only them fires no Post event. We're inside the
+    // transaction: forget the cache only once the new tags are committed...
+    if !changes.attached.is_empty() || !changes.detached.is_empty() {
+        db::after_commit(async || blog_cache::flush().await).await?;
+    }
 
     Ok(())
 }

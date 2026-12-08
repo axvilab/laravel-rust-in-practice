@@ -1,3 +1,5 @@
+pub mod blog_cache;
+
 use laravel::prelude::*;
 use translit::{Transliterator, gost779b_ua};
 
