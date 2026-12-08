@@ -10,4 +10,8 @@
         {{ tag_list(post.tags) }}
         <div class="body">{{ body }}</div>
     </article>
+
+    {% if comments_on %}
+        {% include "comments.section" %}
+    {% endif %}
 {% endblock %}

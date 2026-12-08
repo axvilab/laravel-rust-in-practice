@@ -6,6 +6,7 @@
     {{ head() }}
     <link rel="stylesheet" href="/css/app.css">
     <script src="/js/htmx-2.0.4.min.js" defer></script>
+    <meta name="htmx-config" content='{"responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "422", "swap": true}, {"code": "[45]..", "swap": false, "error": true}]}'>
     <link rel="alternate" type="application/rss+xml" title="{{ app_name }}" href="{{ url("/feed.xml") }}">
 </head>
 <body hx-headers='{"X-CSRF-TOKEN": "{{ csrf_token() }}"}'>

@@ -1,0 +1,10 @@
+<form id="comment-form"{% if oob is defined %} hx-swap-oob="true"{% endif %} method="POST" action="{{ url("/posts/" ~ post.slug ~ "/comments") }}"
+      hx-post="{{ url("/posts/" ~ post.slug ~ "/comments") }}"
+      hx-target="#comments" hx-swap="beforeend">
+    {{ csrf_field() }}
+    <input name="author_name" type="text" placeholder="Name" required maxlength="80" value="{{ old("author_name", "") }}">
+    {% if error("author_name") %}<span class="error">{{ error("author_name") }}</span>{% endif %}
+    <textarea name="body" placeholder="What do you think?" required maxlength="2000">{{ old("body", "") }}</textarea>
+    {% if error("body") %}<span class="error">{{ error("body") }}</span>{% endif %}
+    <button type="submit">Send</button>
+</form>
