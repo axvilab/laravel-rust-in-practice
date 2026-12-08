@@ -1,3 +1,4 @@
+use laravel::head;
 use laravel::prelude::*;
 use laravel::view::{Html, View};
 
@@ -24,6 +25,8 @@ pub async fn show(mut post: Post) -> laravel::Result<View> {
     laravel::abort_if(!post.is_visible(), 404)?;
 
     post.load((Post::user, Post::tags)).await?;
+
+    head::merge(&post);
 
     let body = Html::raw(markdown::to_html(&post.body));
 

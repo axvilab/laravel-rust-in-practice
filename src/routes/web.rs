@@ -1,4 +1,5 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
+use laravel::head::{Head, Robots};
 use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
@@ -13,14 +14,16 @@ pub fn routes(route: &mut Router) {
     route.get("/sitemap.xml", feeds::sitemap);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
-        route.get("/login", sessions::create);
+        route
+            .get("/login", sessions::create)
+            .with_head(Head::new().title("Log in").robots(Robots::None));
         route.post("/login", sessions::store);
     });
 
     route.middleware(Authenticate).group(|route| {
         route.post("/logout", sessions::destroy);
 
-        route.prefix("/admin").group(|route| {
+        route.with_head(Head::new().robots(Robots::None)).prefix("/admin").group(|route| {
             use crate::http::handlers::admin::posts;
 
             route.redirect("/", "/admin/posts");
