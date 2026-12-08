@@ -6,6 +6,7 @@ use laravel::time::Timestamp;
 use laravel::view::View;
 use serde::Serialize;
 
+use crate::jobs::NotifySubscribers;
 use crate::models::{Post, PostPolicy, Tag, User};
 
 #[laravel::input(fills = Post)]
@@ -79,7 +80,13 @@ pub async fn store(
         }
 
         let post = create.await?;
-        sync_tags(&post, &input.tags).await
+        sync_tags(&post, &input.tags).await?;
+
+        if input.published {
+            NotifySubscribers { post_id: post.id }.dispatch().await?;
+        }
+
+        Ok(())
     })
     .await?;
 
@@ -128,7 +135,13 @@ pub async fn update(
         }
 
         update.await?;
-        sync_tags(&post, &input.tags).await
+        sync_tags(&post, &input.tags).await?;
+
+        if !was_published && input.published {
+            NotifySubscribers { post_id: post.id }.dispatch().await?;
+        }
+
+        Ok(())
     })
     .await?;
 
