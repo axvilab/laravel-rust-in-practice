@@ -1,5 +1,7 @@
 use laravel::auth::{Access, policy};
 use laravel::db::Condition;
+use laravel::head::schema::{BlogPosting, Person};
+use laravel::head::{Head, OgImage, OgType};
 use laravel::model::{BelongsTo, BelongsToMany, Draft, Faker, Hooks, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::storage;
@@ -34,6 +36,34 @@ impl Post {
     pub fn is_visible(&self) -> bool {
         self.published_at
             .is_some_and(|at| at <= laravel::now().timestamp())
+    }
+}
+
+impl From<&Post> for Head {
+    fn from(post: &Post) -> Self {
+        let mut head = Head::new().title(&post.title).og_type(OgType::Article);
+        let mut schema = BlogPosting::new().headline(&post.title);
+
+        if let Some(excerpt) = &post.excerpt {
+            head = head.description(excerpt);
+            schema = schema.description(excerpt);
+        }
+
+        if let Some(cover) = &post.cover_path {
+            let url = laravel::url::to(&format!("/storage/{cover}"));
+            head = head.og_image(OgImage::new(&url).alt(&post.title));
+            schema = schema.image(url);
+        }
+
+        if let Some(published_at) = post.published_at {
+            schema = schema.date_published(published_at);
+        }
+
+        if let Some(Some(author)) = post.user.try_loaded() {
+            schema = schema.author(Person::new().name(&author.name));
+        }
+
+        head.schema(schema)
     }
 }
 

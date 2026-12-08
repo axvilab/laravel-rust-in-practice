@@ -1,3 +1,4 @@
+use laravel::head::{self, Head};
 use laravel::prelude::*;
 use laravel::view::View;
 
@@ -14,6 +15,8 @@ pub async fn show(tag: Tag) -> laravel::Result<View> {
         .order_by(Post::id.desc())
         .paginate(PER_PAGE)
         .await?;
+
+    head::merge(Head::new().title(format!("#{}", tag.name)));
 
     Ok(view("tags.show", data! { tag, posts }))
 }
