@@ -1,4 +1,6 @@
 use laravel::db;
+use laravel::http::UploadedFile;
+use laravel::storage;
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use laravel::view::View;
@@ -25,6 +27,15 @@ pub struct PostForm {
     #[serde(default)]
     #[validate(max_length(200).message("Too many tags: :max characters at most."))]
     pub tags: String,
+    #[fill(skip)]
+    #[validate(
+        image.message("The cover must be an image: PNG, JPEG, GIF or WebP."),
+        max_kilobytes(2048).message("The cover is too big: 2 MB at most."),
+    )]
+    pub cover: Option<UploadedFile>,
+    #[fill(skip)]
+    #[serde(default)]
+    pub remove_cover: bool,
 }
 
 #[derive(Serialize, Default)]
@@ -34,6 +45,7 @@ struct FormValues {
     body: String,
     published: bool,
     tags: String,
+    cover_path: Option<String>,
 }
 
 #[laravel::auth::page(home)]
@@ -62,6 +74,10 @@ pub async fn store(
             create = create.published_at(laravel::now());
         }
 
+        if let Some(cover) = &input.cover {
+            create = create.cover_path(store_cover(cover).await?);
+        }
+
         let post = create.await?;
         sync_tags(&post, &input.tags).await
     })
@@ -79,6 +95,7 @@ pub async fn edit(Authenticated(user): Authenticated<User>, mut post: Post) -> l
         excerpt: post.excerpt.clone().unwrap_or_default(),
         body: post.body.clone(),
         published: post.published_at.is_some(),
+        cover_path: post.cover_path.clone(),
         tags: post.tags.iter().map(|tag| tag.name.as_str()).collect::<Vec<_>>().join(", "),
     };
 
@@ -93,6 +110,7 @@ pub async fn update(
     user.authorize(PostPolicy::update, &post).await?;
 
     let was_published = post.published_at.is_some();
+    let old_cover = post.cover_path.clone();
 
     db::transaction(async |_| {
         let mut update = post.update().fill(&input);
@@ -103,10 +121,20 @@ pub async fn update(
             _ => {}
         }
 
+        if let Some(cover) = &input.cover {
+            update = update.cover_path(store_cover(cover).await?);
+        } else if input.remove_cover {
+            update = update.cover_path(None::<String>);
+        }
+
         update.await?;
         sync_tags(&post, &input.tags).await
     })
     .await?;
+
+    if old_cover.is_some() && old_cover != post.cover_path {
+        delete_cover(old_cover.as_deref()).await?;
+    }
 
     Ok(redirect!(index).with("status", "Post saved."))
 }
@@ -117,6 +145,18 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, post: Post) -> la
     post.delete().await?;
 
     Ok(redirect!(index).with("status", "Post deleted."))
+}
+
+async fn store_cover(cover: &UploadedFile) -> laravel::Result<String> {
+    cover.store("covers").disk("public").await
+}
+
+async fn delete_cover(path: Option<&str>) -> laravel::Result<()> {
+    if let Some(path) = path {
+        storage::disk("public")?.delete(path).await?;
+    }
+
+    Ok(())
 }
 
 async fn sync_tags(post: &Post, list: &str) -> laravel::Result<()> {

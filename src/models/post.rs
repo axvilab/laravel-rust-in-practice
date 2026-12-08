@@ -2,6 +2,7 @@ use laravel::auth::{Access, policy};
 use laravel::db::Condition;
 use laravel::model::{BelongsTo, BelongsToMany, Draft, Faker, Hooks, IntoCreate, create, factory, model};
 use laravel::prelude::*;
+use laravel::storage;
 use laravel::time::Timestamp;
 
 use crate::models::{Tag, User};
@@ -15,6 +16,7 @@ pub struct Post {
     pub excerpt: Option<String>,
     pub body: String,
     pub published_at: Option<Timestamp>,
+    pub cover_path: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -42,6 +44,14 @@ impl Hooks for Post {
         {
             let slug = unique_slug(&crate::support::slug(title)).await?;
             post.set(Post::slug, slug);
+        }
+
+        Ok(())
+    }
+
+    async fn deleting(&self) -> laravel::Result<()> {
+        if let Some(path) = &self.cover_path {
+            storage::disk("public")?.delete(path).await?;
         }
 
         Ok(())

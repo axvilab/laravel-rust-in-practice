@@ -6,10 +6,10 @@
     <h1>{{ "Edit post" if post else "New post" }}</h1>
 
     {% if post %}
-        <form method="POST" action="{{ route("admin::posts::update", post.slug) }}">
+        <form method="POST" action="{{ route("admin::posts::update", post.slug) }}" enctype="multipart/form-data">
         <input type="hidden" name="_method" value="PUT">
     {% else %}
-        <form method="POST" action="{{ route("admin::posts::store") }}">
+        <form method="POST" action="{{ route("admin::posts::store") }}" enctype="multipart/form-data">
     {% endif %}
         {{ csrf_field() }}
 
@@ -31,6 +31,15 @@
         <p>
             <label for="tags">Tags, comma-separated</label>
             <input id="tags" name="tags" type="text" value="{{ old("tags", form.tags) }}">
+        </p>
+        <p>
+            <label for="cover">Cover (PNG, JPEG, WebP, up to 2 MB)</label>
+            {% if form.cover_path %}
+                <img class="cover-thumb" src="/storage/{{ form.cover_path }}" alt="">
+                <label><input type="checkbox" name="remove_cover"> Remove the cover</label>
+            {% endif %}
+            <input id="cover" name="cover" type="file" accept="image/*">
+            {% if error("cover") %}<span class="error">{{ error("cover") }}</span>{% endif %}
         </p>
         <p>
             <label><input type="checkbox" name="published" {% if old("published", form.published) %}checked{% endif %}> Publish</label>
