@@ -1,0 +1,9 @@
+notes.example.com {
+	encode zstd gzip
+
+	# Browsers connect to /app/..., the app publishes events to /apps/...: both go to WSBro.
+	@websockets path /app/* /apps/*
+	reverse_proxy @websockets 127.0.0.1:8080
+
+	reverse_proxy 127.0.0.1:8000
+}
