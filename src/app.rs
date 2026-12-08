@@ -38,7 +38,12 @@ pub fn configure() -> ApplicationBuilder {
         .with_views(|views, config| {
             views.share("realtime", config.section::<Realtime>().clone());
         })
-        .with_middleware(|middleware, _| {
+        .with_middleware(|middleware, config| {
+            // Behind Caddy/nginx/Traefik in production: trust it for the client IP and https URLs...
+            if config.app.env.is_production() {
+                middleware.trust_proxies(["172.16.0.0/12", "10.0.0.0/8"]);
+            }
+
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(share_current_user);
