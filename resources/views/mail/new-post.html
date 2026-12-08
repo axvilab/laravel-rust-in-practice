@@ -1,0 +1,9 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>{{ title }}</h1>
+    {% if excerpt %}<p>{{ excerpt }}</p>{% endif %}
+
+    {{ mail.button("Read", url) }}
+{% endblock %}

@@ -23,6 +23,14 @@
         {% if session("status") %}<p class="flash">{{ session("status") }}</p>{% endif %}
         {% block content %}{% endblock %}
     </main>
-    <footer class="site">Laravel Rust in Practice</footer>
+    <footer class="site">
+        <form method="POST" action="/subscribers" class="subscribe">
+            {{ csrf_field() }}
+            <input name="email" type="email" autocomplete="email" placeholder="email for new posts" value="{{ old("email", "") if error("email", form="subscribe") else "" }}">
+            <button type="submit">Subscribe</button>
+            {% if error("email", form="subscribe") %}<span class="error">{{ error("email", form="subscribe") }}</span>{% endif %}
+        </form>
+        <span>Laravel Rust in Practice</span>
+    </footer>
 </body>
 </html>
