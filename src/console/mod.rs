@@ -1,8 +1,14 @@
-mod inspire;
+mod authors;
+mod digest;
 
-use laravel::schedule::{self, Schedule};
+use laravel::schedule::{self, Schedule, Weekday};
+
+use crate::jobs::SendWeeklyDigest;
 
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
-    schedule.command("inspire").hourly();
+    schedule
+        .job(SendWeeklyDigest)
+        .weekly_on(Weekday::Monday, "09:00")
+        .on_one_runner();
 }
