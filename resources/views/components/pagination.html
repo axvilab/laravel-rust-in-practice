@@ -1,0 +1,13 @@
+{% macro pagination(paginator) %}
+    {% if paginator.last_page > 1 %}
+        <nav class="pagination">
+            {% for link in paginator.links %}
+                {% if link.url %}
+                    <a href="{{ link.url }}" {% if link.active %}aria-current="page"{% endif %}>{{ link.label|safe }}</a>
+                {% else %}
+                    <span>{{ link.label|safe }}</span>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    {% endif %}
+{% endmacro %}
