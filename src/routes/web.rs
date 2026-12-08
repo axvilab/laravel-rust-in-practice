@@ -2,12 +2,13 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
-use crate::http::handlers::{posts, sessions, tags};
+use crate::http::handlers::{posts, sessions, subscribers, tags};
 
 pub fn routes(route: &mut Router) {
     route.get("/", posts::index);
     route.get("/posts/{post}", posts::show);
     route.get("/tags/{tag}", tags::show);
+    route.post("/subscribers", subscribers::store);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", sessions::create);
