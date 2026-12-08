@@ -1,0 +1,64 @@
+use laravel::db::Condition;
+use laravel::model::{Draft, Faker, Hooks, IntoCreate, create, factory, model};
+use laravel::prelude::*;
+use laravel::time::Timestamp;
+
+#[model(hooks, route_key = "slug")]
+pub struct Post {
+    pub id: i64,
+    pub title: String,
+    pub slug: String,
+    pub excerpt: Option<String>,
+    pub body: String,
+    pub published_at: Option<Timestamp>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
+
+impl Post {
+    pub fn is_published() -> Condition {
+        Post::published_at.is_not_null() & Post::published_at.le(laravel::now())
+    }
+}
+
+impl Hooks for Post {
+    async fn creating(post: &mut Draft<Self>) -> laravel::Result<()> {
+        if post.get(Post::slug).is_none()
+            && let Some(title) = post.get(Post::title)
+        {
+            let slug = unique_slug(&crate::support::slug(title)).await?;
+            post.set(Post::slug, slug);
+        }
+
+        Ok(())
+    }
+}
+
+/// "hello-rust", then "hello-rust-2", "hello-rust-3" while the slug is taken.
+async fn unique_slug(base: &str) -> laravel::Result<String> {
+    let mut slug = base.to_owned();
+    let mut suffix = 2;
+
+    while Post::query().filter(Post::slug.eq(&slug)).exists().await? {
+        slug = format!("{base}-{suffix}");
+        suffix += 1;
+    }
+
+    Ok(slug)
+}
+
+#[factory(Post)]
+pub struct PostFactory;
+
+impl PostFactory {
+    fn definition(fake: &mut Faker) -> impl IntoCreate<Post> {
+        create!(Post {
+            title: fake.sentence(),
+            body: fake.paragraphs(3),
+        })
+    }
+
+    pub fn published(self) -> Self {
+        self.state(|post, fake| post.published_at(fake.past(30.days())))
+    }
+}
