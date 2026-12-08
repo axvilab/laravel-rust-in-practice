@@ -1,0 +1,21 @@
+{% extends "layouts.app" %}
+{% from "components.pagination" import pagination %}
+
+{% block content %}
+    <section class="hero">
+        <h1>Notes on <em>Rust</em>, from a Laravel developer</h1>
+        <p>What clicked, what broke, and what the compiler said about it.</p>
+    </section>
+
+    {% for post in posts.data %}
+        <article class="card">
+            <h2><a href="{{ route("posts::show", post.slug) }}">{{ post.title }}</a></h2>
+            <time>{{ post.published_at|date }}</time>
+            {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+        </article>
+    {% else %}
+        <p>Nothing here yet.</p>
+    {% endfor %}
+
+    {{ pagination(posts) }}
+{% endblock %}
