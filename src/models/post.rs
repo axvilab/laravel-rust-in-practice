@@ -3,20 +3,26 @@ use laravel::db::Condition;
 use laravel::head::schema::{BlogPosting, Person};
 use laravel::head::{Head, OgImage, OgType};
 use laravel::model::{BelongsTo, BelongsToMany, Draft, Faker, Hooks, IntoCreate, create, factory, model};
+use laravel::db::Builder;
 use laravel::prelude::*;
+use laravel::search::Searchable;
 use laravel::storage;
 use laravel::time::Timestamp;
 
 use crate::models::{Tag, User};
 
-#[model(hooks, route_key = "slug")]
+#[model(hooks, searchable, route_key = "slug")]
 pub struct Post {
     pub id: i64,
     pub user_id: Option<i64>,
+    #[search]
     pub title: String,
     pub slug: String,
+    #[search]
     pub excerpt: Option<String>,
+    #[search]
     pub body: String,
+    #[search(filterable, sortable)]
     pub published_at: Option<Timestamp>,
     pub cover_path: Option<String>,
     pub created_at: Timestamp,
@@ -36,6 +42,12 @@ impl Post {
     pub fn is_visible(&self) -> bool {
         self.published_at
             .is_some_and(|at| at <= laravel::now().timestamp())
+    }
+}
+
+impl Searchable for Post {
+    fn indexed(query: Builder<Self>) -> Builder<Self> {
+        query.filter(Post::is_published()).with(Post::tags)
     }
 }
 

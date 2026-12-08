@@ -1,0 +1,30 @@
+{% extends "layouts.app" %}
+{% from "components.pagination" import pagination %}
+{% from "components.post_card" import post_card %}
+
+{% block content %}
+    <h1>Search</h1>
+
+    <form action="/search" method="GET">
+        <input type="search" name="q" value="{{ q }}" autofocus autocomplete="off"
+               placeholder="For example, traits"
+               hx-get="/search"
+               hx-trigger="input changed delay:300ms, search"
+               hx-target="#results"
+               hx-push-url="true">
+    </form>
+
+    <div id="results">
+        {% block results %}
+            {% if posts %}
+                {% for post in posts.data %}
+                    {{ post_card(post) }}
+                {% else %}
+                    <p>Nothing found for “{{ q }}”.</p>
+                {% endfor %}
+
+                {{ pagination(posts) }}
+            {% endif %}
+        {% endblock %}
+    </div>
+{% endblock %}
