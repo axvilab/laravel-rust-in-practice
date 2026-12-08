@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::head::{Head, OgType, Robots};
 use laravel::{Application, model};
 
 use crate::http::middleware::share_current_user;
@@ -20,6 +21,18 @@ pub fn configure() -> ApplicationBuilder {
                 .api(routes::api::routes)
                 .channels(routes::channels::routes)
                 .health("/up");
+        })
+        .with_head(|head, config| {
+            head.defaults(
+                Head::new()
+                    .title_template(format!("%s · {}", config.app.name))
+                    .description("Notes on Rust and Laravel.")
+                    .canonical_with_query(["page"])
+                    .og_type(OgType::Website)
+                    .og_site_name(&config.app.name),
+            );
+
+            head.errors(Head::new().robots([Robots::NoIndex, Robots::Follow]));
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {

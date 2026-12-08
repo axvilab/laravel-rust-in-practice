@@ -1,8 +1,6 @@
 {% extends "layouts.app" %}
 {% from "components.tags" import tag_list %}
 
-{% block title %}{{ post.title }} · {{ app_name }}{% endblock %}
-
 {% block content %}
     <article class="post">
         {% if post.cover_path %}<img class="cover" src="/storage/{{ post.cover_path }}" alt="">{% endif %}
