@@ -5,6 +5,7 @@
 
 {% block content %}
     <article class="post">
+        {% if post.cover_path %}<img class="cover" src="/storage/{{ post.cover_path }}" alt="">{% endif %}
         <h1>{{ post.title }}</h1>
         <time>{{ post.published_at|date }}</time>
         {% if post.user %}· {{ post.user.name }}{% endif %}
