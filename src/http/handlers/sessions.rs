@@ -31,7 +31,7 @@ pub async fn store(auth: Auth<User>, login: Valid<Login>) -> laravel::Result<Red
 
     auth.login(&user).remember(login.remember).await?;
 
-    Ok(Redirect::intended(admin::dashboard::show, ()))
+    Ok(Redirect::intended(admin::posts::index, ()))
 }
 
 pub async fn destroy(auth: Auth<User>) -> laravel::Result<Redirect> {

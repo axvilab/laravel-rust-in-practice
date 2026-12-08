@@ -4,11 +4,11 @@ use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn guests_are_sent_to_the_login_page(app: Application) {
-    app.get("/admin").await.assert_redirect_to("/login");
+    app.get("/admin/posts").await.assert_redirect_to("/login");
 }
 
 #[laravel::test]
-async fn users_can_log_in_and_see_the_dashboard(app: Application) -> laravel::Result<()> {
+async fn users_can_log_in_and_see_their_posts(app: Application) -> laravel::Result<()> {
     let user = create!(User::factory() { password: "secret-pass" }).await?;
 
     let response = app
@@ -16,13 +16,13 @@ async fn users_can_log_in_and_see_the_dashboard(app: Application) -> laravel::Re
         .form([("email", user.email.as_str()), ("password", "secret-pass")])
         .await;
 
-    response.assert_redirect_to("/admin").assert_authenticated_as(&user);
+    response.assert_redirect_to("/admin/posts").assert_authenticated_as(&user);
 
-    app.get("/admin")
+    app.get("/admin/posts")
         .with_cookies_from(&response)
         .await
         .assert_ok()
-        .assert_see(&format!("Hello, {}", user.name));
+        .assert_see("My posts");
 
     Ok(())
 }
