@@ -1,4 +1,5 @@
 mod authors;
+mod comments;
 mod digest;
 
 use laravel::schedule::{self, Schedule, Weekday};

@@ -1,4 +1,5 @@
 pub mod admin;
+pub mod comments;
 pub mod feeds;
 pub mod posts;
 pub mod search;
