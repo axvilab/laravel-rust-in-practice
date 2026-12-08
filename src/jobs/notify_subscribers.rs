@@ -18,7 +18,9 @@ impl NotifySubscribers {
             return Ok(());
         };
 
-        let mut pages = Subscriber::query().chunk_by_id(100);
+        let mut pages = Subscriber::query()
+            .filter(Subscriber::is_confirmed())
+            .chunk_by_id(100);
 
         while let Some(subscribers) = pages.try_next().await? {
             for subscriber in subscribers {
