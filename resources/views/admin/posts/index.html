@@ -1,0 +1,27 @@
+{% extends "layouts.app" %}
+
+{% block title %}My posts · {{ app_name }}{% endblock %}
+
+{% block content %}
+    <h1>My posts</h1>
+    <p><a href="{{ route("admin::posts::create") }}">+ New post</a></p>
+
+    <table>
+        <tr><th>Title</th><th>Status</th><th></th></tr>
+        {% for post in posts %}
+            <tr>
+                <td><a href="{{ route("admin::posts::edit", post.slug) }}">{{ post.title }}</a></td>
+                <td>{{ "published" if post.published_at else "draft" }}</td>
+                <td>
+                    <form method="POST" action="{{ route("admin::posts::destroy", post.slug) }}">
+                        {{ csrf_field() }}
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">No posts yet.</td></tr>
+        {% endfor %}
+    </table>
+{% endblock %}

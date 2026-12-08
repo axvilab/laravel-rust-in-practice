@@ -1,0 +1,41 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ "Edit post" if post else "New post" }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+    <h1>{{ "Edit post" if post else "New post" }}</h1>
+
+    {% if post %}
+        <form method="POST" action="{{ route("admin::posts::update", post.slug) }}">
+        <input type="hidden" name="_method" value="PUT">
+    {% else %}
+        <form method="POST" action="{{ route("admin::posts::store") }}">
+    {% endif %}
+        {{ csrf_field() }}
+
+        <p>
+            <label for="title">Title</label>
+            <input id="title" name="title" type="text" value="{{ old("title", form.title) }}">
+            {% if error("title") %}<span class="error">{{ error("title") }}</span>{% endif %}
+        </p>
+        <p>
+            <label for="excerpt">Excerpt</label>
+            <input id="excerpt" name="excerpt" type="text" value="{{ old("excerpt", form.excerpt) }}">
+            {% if error("excerpt") %}<span class="error">{{ error("excerpt") }}</span>{% endif %}
+        </p>
+        <p>
+            <label for="body">Text (Markdown)</label>
+            <textarea id="body" name="body">{{ old("body", form.body) }}</textarea>
+            {% if error("body") %}<span class="error">{{ error("body") }}</span>{% endif %}
+        </p>
+        <p>
+            <label for="tags">Tags, comma-separated</label>
+            <input id="tags" name="tags" type="text" value="{{ old("tags", form.tags) }}">
+        </p>
+        <p>
+            <label><input type="checkbox" name="published" {% if old("published", form.published) %}checked{% endif %}> Publish</label>
+        </p>
+
+        <button type="submit">Save</button>
+    </form>
+{% endblock %}

@@ -1,7 +1,8 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
+use laravel::routing::{Action, resource};
 
-use crate::http::handlers::{admin, posts, sessions, tags};
+use crate::http::handlers::{posts, sessions, tags};
 
 pub fn routes(route: &mut Router) {
     route.get("/", posts::index);
@@ -17,7 +18,10 @@ pub fn routes(route: &mut Router) {
         route.post("/logout", sessions::destroy);
 
         route.prefix("/admin").group(|route| {
-            route.get("/", admin::dashboard::show);
+            use crate::http::handlers::admin::posts;
+
+            route.redirect("/", "/admin/posts");
+            resource!(posts).except([Action::Show]);
         });
     });
 

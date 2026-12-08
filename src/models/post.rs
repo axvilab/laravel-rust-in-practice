@@ -1,3 +1,4 @@
+use laravel::auth::{Access, policy};
 use laravel::db::Condition;
 use laravel::model::{BelongsTo, BelongsToMany, Draft, Faker, Hooks, IntoCreate, create, factory, model};
 use laravel::prelude::*;
@@ -44,6 +45,30 @@ impl Hooks for Post {
         }
 
         Ok(())
+    }
+}
+
+pub struct PostPolicy;
+
+#[policy]
+impl PostPolicy {
+    pub fn update(user: &User, post: &Post) -> Access {
+        Self::owns(user, post)
+    }
+
+    pub fn delete(user: &User, post: &Post) -> Access {
+        Self::owns(user, post)
+    }
+}
+
+impl PostPolicy {
+    // 404 instead of 403: a stranger shouldn't learn the post exists
+    fn owns(user: &User, post: &Post) -> Access {
+        if post.user_id == Some(user.id) {
+            Access::allow()
+        } else {
+            Access::deny_as_not_found()
+        }
     }
 }
 

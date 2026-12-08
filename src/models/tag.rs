@@ -15,6 +15,27 @@ pub struct Tag {
     pub posts: BelongsToMany<Post>,
 }
 
+impl Tag {
+    /// "Rust, laravel , rust" -> the Rust and Laravel tags, created if missing
+    pub async fn from_list(list: &str) -> laravel::Result<Vec<Tag>> {
+        let mut tags: Vec<Tag> = Vec::new();
+
+        for name in list.split(',').map(str::trim).filter(|name| !name.is_empty()) {
+            let slug = crate::support::slug(name);
+
+            if tags.iter().any(|tag| tag.slug == slug) {
+                continue;
+            }
+
+            let tag = Tag::first_or_create(Tag::slug.eq(&slug), create!(Tag { name, slug: &slug, .. }))
+                .await?;
+            tags.push(tag);
+        }
+
+        Ok(tags)
+    }
+}
+
 impl Hooks for Tag {
     async fn creating(tag: &mut Draft<Self>) -> laravel::Result<()> {
         if tag.get(Tag::slug).is_none()

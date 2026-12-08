@@ -8,9 +8,9 @@
 </head>
 <body>
     <header class="site">
-        <a class="brand" href="{{ route("posts::index") }}">{{ app_name }}</a>
+        <a class="brand" href="{{ url("/") }}">{{ app_name }}</a>
         {% if current_user %}
-            <a href="/admin">Admin</a>
+            <a href="{{ route("admin::posts::index") }}">Admin</a>
             <form method="POST" action="/logout">
                 {{ csrf_field() }}
                 <button type="submit">Log out ({{ current_user.name }})</button>
@@ -20,6 +20,7 @@
         {% endif %}
     </header>
     <main>
+        {% if session("status") %}<p class="flash">{{ session("status") }}</p>{% endif %}
         {% block content %}{% endblock %}
     </main>
     <footer class="site">Laravel Rust in Practice</footer>
