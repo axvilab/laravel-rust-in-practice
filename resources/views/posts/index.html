@@ -1,13 +1,10 @@
 {% extends "layouts.app" %}
 {% from "components.pagination" import pagination %}
+{% from "components.post_card" import post_card %}
 
 {% block content %}
     {% for post in posts.data %}
-        <article class="card">
-            <h2><a href="{{ route("posts::show", post.slug) }}">{{ post.title }}</a></h2>
-            <time>{{ post.published_at|date }}</time>
-            {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
-        </article>
+        {{ post_card(post) }}
     {% else %}
         <p>Nothing here yet.</p>
     {% endfor %}
