@@ -1,3 +1,4 @@
+use laravel::cache;
 use laravel::prelude::*;
 use laravel::view::View;
 use rss::{CategoryBuilder, ChannelBuilder, GuidBuilder, ItemBuilder};
@@ -5,10 +6,17 @@ use serde::Serialize;
 
 use crate::http::handlers::posts;
 use crate::models::{Post, Tag};
+use crate::support::blog_cache;
 
 const RFC_2822: &str = "%a, %d %b %Y %H:%M:%S +0000";
 
 pub async fn rss() -> laravel::Result<Response> {
+    let xml: String = cache::remember(blog_cache::RSS, 10.minutes(), build_rss).await?;
+
+    Ok(xml.with_header("content-type", "application/rss+xml; charset=utf-8"))
+}
+
+async fn build_rss() -> laravel::Result<String> {
     let posts = Post::query()
         .filter(Post::is_published())
         .with(Post::tags)
@@ -48,9 +56,7 @@ pub async fn rss() -> laravel::Result<Response> {
         .items(items)
         .build();
 
-    Ok(channel
-        .to_string()
-        .with_header("content-type", "application/rss+xml; charset=utf-8"))
+    Ok(channel.to_string())
 }
 
 #[derive(Serialize)]
