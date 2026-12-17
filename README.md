@@ -27,6 +27,6 @@ With the Laravel CLI installed, `laravel dev` runs the server, a queue worker an
 [WSBro](https://github.com/axvilab/wsbro) for WebSockets, next to PostgreSQL. Copy `.env.production.example` to `.env.production`, fill in the secrets,
 and put a reverse proxy with TLS in front of `127.0.0.1:8000` and `:8080`: `Caddyfile.example`
 has the whole Caddy configuration.
-Chapter 19 of the book walks through it.
+Chapter 20 of the book walks through it.
 
 License: MIT
