@@ -1,14 +1,15 @@
 use laravel::auth::{Access, policy};
-use laravel::db::Condition;
+use laravel::db::{self, Condition};
 use laravel::head::schema::{BlogPosting, Person};
 use laravel::head::{Head, OgImage, OgType};
-use laravel::model::{BelongsTo, BelongsToMany, HasMany, Draft, Faker, Hooks, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, BelongsToMany, HasMany, Draft, Faker, Hooks, IntoCreate, create, factory, model, update};
 use laravel::db::Builder;
 use laravel::prelude::*;
 use laravel::search::Searchable;
 use laravel::storage;
 use laravel::time::Timestamp;
 
+use crate::jobs::NotifySubscribers;
 use crate::models::{Comment, Tag, User};
 
 #[model(hooks, searchable, route_key = "slug")]
@@ -46,6 +47,23 @@ impl Post {
     pub fn is_visible(&self) -> bool {
         self.published_at
             .is_some_and(|at| at <= laravel::now().timestamp())
+    }
+}
+
+impl Post {
+    /// Makes a draft public and tells the subscribers, once. Every button that publishes calls this.
+    pub async fn publish(&mut self) -> laravel::Result<()> {
+        if self.published_at.is_some() {
+            return Ok(());
+        }
+
+        db::transaction(async |_| {
+            update!(self { published_at: laravel::now() }).await?;
+            NotifySubscribers { post_id: self.id }.dispatch().await?;
+
+            Ok(())
+        })
+        .await
     }
 }
 
@@ -113,6 +131,18 @@ pub struct PostPolicy;
 
 #[policy]
 impl PostPolicy {
+    pub fn view_any(_user: &User) -> Access {
+        Access::allow()
+    }
+
+    pub fn create(_user: &User) -> Access {
+        Access::allow()
+    }
+
+    pub fn view(user: &User, post: &Post) -> Access {
+        Self::owns(user, post)
+    }
+
     pub fn update(user: &User, post: &Post) -> Access {
         Self::owns(user, post)
     }

@@ -2,6 +2,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::head::{Head, OgType, Robots};
 use laravel::{Application, inertia, model};
 
+use crate::admin;
 use crate::config::realtime::Realtime;
 use crate::http::middleware::{HandleInertiaRequests, share_current_user};
 use crate::models::User;
@@ -15,6 +16,9 @@ pub fn configure() -> ApplicationBuilder {
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
+        })
+        .with_providers(|providers| {
+            providers.add(admin::panel());
         })
         .with_routing(|routing, _| {
             routing
