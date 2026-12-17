@@ -66,10 +66,15 @@ export default function Dashboard({ stats, recent_comments }: Props) {
             <section>
                 <h2 className="mb-2 text-lg font-semibold">Quick draft</h2>
                 <Form action="/admin/drafts" method="post" resetOnSuccess className="space-y-3">
-                    {({ errors, processing }) => (
+                    {({ errors, processing, validate }) => (
                         <>
                             <div>
-                                <input name="title" placeholder="Title" className="w-full rounded border p-2" />
+                                <input
+                                    name="title"
+                                    placeholder="Title"
+                                    onBlur={() => validate('title')}
+                                    className="w-full rounded border p-2"
+                                />
                                 {errors.title && <p className="text-sm text-red-700">{errors.title}</p>}
                             </div>
                             <div>

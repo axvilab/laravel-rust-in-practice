@@ -41,6 +41,19 @@
             {% if error("cover") %}<span class="error">{{ error("cover") }}</span>{% endif %}
         </p>
         <p>
+            <label><input type="checkbox" name="crossposted" {% if old("crossposted", form.crossposted) %}checked{% endif %}> First published on another site</label>
+        </p>
+        <p>
+            <label for="source_name">The site's name</label>
+            <input id="source_name" name="source_name" type="text" value="{{ old("source_name", form.source_name) }}">
+            {% if error("source_name") %}<span class="error">{{ error("source_name") }}</span>{% endif %}
+        </p>
+        <p>
+            <label for="source_url">Address of the original</label>
+            <input id="source_url" name="source_url" type="url" value="{{ old("source_url", form.source_url) }}">
+            {% if error("source_url") %}<span class="error">{{ error("source_url") }}</span>{% endif %}
+        </p>
+        <p>
             <label><input type="checkbox" name="published" {% if old("published", form.published) %}checked{% endif %}> Publish</label>
         </p>
 
