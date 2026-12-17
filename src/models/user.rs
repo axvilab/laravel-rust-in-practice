@@ -2,6 +2,7 @@ use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
+use navis::PanelUser;
 
 use crate::models::Post;
 
@@ -24,6 +25,21 @@ pub struct User {
 
     #[has_many]
     pub posts: HasMany<Post>,
+}
+
+impl PanelUser for User {
+    fn name(&self) -> String {
+        self.name.clone()
+    }
+
+    fn email(&self) -> String {
+        self.email.clone()
+    }
+
+    /// Readers have no accounts here: everyone in this table is an author.
+    fn can_access_panel(&self) -> bool {
+        true
+    }
 }
 
 #[factory(User)]
