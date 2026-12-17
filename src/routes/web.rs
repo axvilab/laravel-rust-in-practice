@@ -18,6 +18,9 @@ pub fn routes(route: &mut Router) {
         .middleware(RequireFeature::new(features::comments))
         .middleware(Throttle::per_minute(10).bucket("comments"));
     route
+        .get("/posts/{post}/comments", comments::index)
+        .middleware(RequireFeature::new(features::comments));
+    route
         .post("/subscribers", subscribers::store)
         .middleware(Throttle::per_minute(5).bucket("subscribe"));
     route.middleware(ValidateSignature).group(|route| {

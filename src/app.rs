@@ -1,6 +1,7 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::head::{Head, OgType, Robots};
 use laravel::{Application, inertia, model};
+use laravel_comments::CommentsServiceProvider;
 
 use crate::admin;
 use crate::config::realtime::Realtime;
@@ -19,6 +20,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_providers(|providers| {
             providers.add(admin::panel());
+            providers.add(CommentsServiceProvider::new());
         })
         .with_routing(|routing, _| {
             routing

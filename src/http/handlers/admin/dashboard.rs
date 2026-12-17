@@ -3,9 +3,10 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::task;
 use laravel::time::ToSpan;
+use laravel_comments::CommentModel;
 use serde::Serialize;
 
-use crate::models::{Comment, Post, Subscriber, User};
+use crate::models::{Comment, Commentable, Post, Subscriber, User};
 
 #[derive(Serialize)]
 struct Stats {
@@ -31,8 +32,7 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<P
         user.posts().filter(Post::published_at.is_not_null()).count(),
         user.posts().filter(Post::published_at.is_null()).count(),
         Subscriber::query().filter(Subscriber::is_confirmed()).count(),
-        Comment::query()
-            .has_where(Comment::post, Post::user_id.eq(user.id))
+        Comment::for_author(user.id)
             .filter(Comment::created_at.ge(week_ago))
             .count(),
     )?;
@@ -53,9 +53,9 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<P
 }
 
 async fn recent_comments(user_id: i64) -> laravel::Result<Vec<RecentComment>> {
-    let comments = Comment::query()
-        .has_where(Comment::post, Post::user_id.eq(user_id))
-        .with(Comment::post)
+    let comments = Comment::for_author(user_id)
+        .filter(Comment::where_visible())
+        .with((Comment::commentable, Comment::author))
         .latest(Comment::created_at)
         .limit(5)
         .get()
@@ -63,10 +63,15 @@ async fn recent_comments(user_id: i64) -> laravel::Result<Vec<RecentComment>> {
 
     Ok(comments
         .into_iter()
-        .map(|comment| RecentComment {
-            post_title: comment.post.title.clone(),
-            author_name: comment.author_name,
-            body: comment.body,
+        .map(|comment| {
+            let Commentable::Post(post) = &*comment.commentable;
+            let author = comment.author.as_ref().map(|user| user.name.clone());
+
+            RecentComment {
+                post_title: post.title.clone(),
+                author_name: author.or(comment.guest_name).unwrap_or_default(),
+                body: comment.body,
+            }
         })
         .collect())
 }
