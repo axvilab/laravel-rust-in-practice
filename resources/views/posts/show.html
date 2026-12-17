@@ -8,6 +8,7 @@
         <time>{{ post.published_at|date }}</time>
         {% if post.user %}· {{ post.user.name }}{% endif %}
         {{ tag_list(post.tags) }}
+        {% if post.source_url %}<p>First published on <a href="{{ post.source_url }}">{{ post.source_name }}</a>.</p>{% endif %}
         <div class="body">{{ body }}</div>
     </article>
 

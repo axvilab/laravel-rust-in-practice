@@ -9,6 +9,7 @@ use serde::Serialize;
 
 use crate::jobs::NotifySubscribers;
 use crate::models::{Post, PostPolicy, Tag, User};
+use crate::rules::TagList;
 use crate::support::blog_cache;
 
 #[laravel::input(fills = Post)]
@@ -27,7 +28,7 @@ pub struct PostForm {
     #[serde(default)]
     pub published: bool,
     #[fill(skip)]
-    #[validate(max_length(200).message("Too many tags: :max characters at most."))]
+    #[validate(TagList { max: 5 })]
     pub tags: Option<String>,
     #[fill(skip)]
     #[validate(
@@ -38,6 +39,35 @@ pub struct PostForm {
     #[fill(skip)]
     #[serde(default)]
     pub remove_cover: bool,
+    #[fill(skip)]
+    #[serde(default)]
+    pub crossposted: bool,
+    #[fill(skip)]
+    #[validate(
+        required_if_accepted(crossposted).message("Where was it published first?"),
+        max_length(100),
+        label = "site name",
+    )]
+    pub source_name: Option<String>,
+    #[fill(skip)]
+    #[validate(
+        required_if_accepted(crossposted).message("Add the address of the original."),
+        url("https").message("The address must start with https://."),
+        max_length(255),
+        label = "address",
+    )]
+    pub source_url: Option<String>,
+}
+
+impl PostForm {
+    /// The original's name and address. An unticked box clears both.
+    fn source(&self) -> (Option<String>, Option<String>) {
+        if self.crossposted {
+            (self.source_name.clone(), self.source_url.clone())
+        } else {
+            (None, None)
+        }
+    }
 }
 
 #[derive(Serialize, Default)]
@@ -48,6 +78,9 @@ struct FormValues {
     published: bool,
     tags: String,
     cover_path: Option<String>,
+    crossposted: bool,
+    source_name: String,
+    source_url: String,
 }
 
 #[laravel::auth::page(home)]
@@ -73,8 +106,14 @@ pub async fn store(
     Authenticated(user): Authenticated<User>,
     Valid(input): Valid<PostForm>,
 ) -> laravel::Result<Redirect> {
+    let (source_name, source_url) = input.source();
+
     db::transaction(async |_| {
-        let mut create = Post::create().user(&user).fill(&input);
+        let mut create = Post::create()
+            .user(&user)
+            .fill(&input)
+            .source_name(source_name)
+            .source_url(source_url);
 
         if input.published {
             create = create.published_at(laravel::now());
@@ -108,6 +147,9 @@ pub async fn edit(Authenticated(user): Authenticated<User>, mut post: Post) -> l
         body: post.body.clone(),
         published: post.published_at.is_some(),
         cover_path: post.cover_path.clone(),
+        crossposted: post.source_url.is_some(),
+        source_name: post.source_name.clone().unwrap_or_default(),
+        source_url: post.source_url.clone().unwrap_or_default(),
         tags: post.tags.iter().map(|tag| tag.name.as_str()).collect::<Vec<_>>().join(", "),
     };
 
@@ -125,9 +167,14 @@ pub async fn update(
 
     let was_published = post.published_at.is_some();
     let old_cover = post.cover_path.clone();
+    let (source_name, source_url) = input.source();
 
     db::transaction(async |_| {
-        let mut update = post.update().fill(&input);
+        let mut update = post
+            .update()
+            .fill(&input)
+            .source_name(source_name)
+            .source_url(source_url);
 
         match (was_published, input.published) {
             (false, true) => update = update.published_at(laravel::now()),
@@ -180,7 +227,7 @@ async fn delete_cover(path: Option<&str>) -> laravel::Result<()> {
 }
 
 async fn sync_tags(post: &Post, list: Option<&str>) -> laravel::Result<()> {
-    let tags = Tag::from_list(list.unwrap_or_default()).await?;
+    let tags = Tag::from_names(Tag::split(list.unwrap_or_default())).await?;
     let ids: Vec<i64> = tags.iter().map(|tag| tag.id).collect();
 
     let changes = post.tags().sync(&ids).await?;

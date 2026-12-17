@@ -1,12 +1,12 @@
+use laravel::db;
 use laravel::http::Created;
-use laravel::model::create;
 use laravel::pagination::Paginator;
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::Serialize;
 
 use crate::http::handlers::posts;
-use crate::models::{Post, User};
+use crate::models::{Post, Tag, User};
 
 /// What the API shows about a post: no body HTML, no internal columns.
 #[derive(Serialize)]
@@ -50,6 +50,20 @@ pub struct NewPost {
     pub excerpt: Option<String>,
     #[validate(required)]
     pub body: String,
+    #[fill(skip)]
+    #[serde(default)]
+    #[validate(max_items(5), distinct, each(required, max_length(30)))]
+    pub tags: Vec<String>,
+    #[fill(skip)]
+    pub source: Option<Source>,
+}
+
+#[laravel::input]
+pub struct Source {
+    #[validate(required, max_length(100))]
+    pub name: String,
+    #[validate(required, url("https"), max_length(255))]
+    pub url: String,
 }
 
 /// GET /api/posts
@@ -80,7 +94,28 @@ pub async fn store(
     Authenticated(user): Authenticated<User>,
     Valid(input): Valid<NewPost>,
 ) -> laravel::Result<Created<PostResource>> {
-    let post = create!(Post { user: &user, ..input }).await?;
+    let (source_name, source_url) = match &input.source {
+        Some(source) => (Some(source.name.clone()), Some(source.url.clone())),
+        None => (None, None),
+    };
+
+    let mut post = db::transaction(async |_| {
+        let post = Post::create()
+            .user(&user)
+            .fill(&input)
+            .source_name(source_name)
+            .source_url(source_url)
+            .await?;
+
+        let tags = Tag::from_names(input.tags.iter().map(String::as_str)).await?;
+        let ids: Vec<i64> = tags.iter().map(|tag| tag.id).collect();
+        post.tags().sync(&ids).await?;
+
+        Ok(post)
+    })
+    .await?;
+
+    post.load(Post::tags).await?;
 
     Ok(Created(post.into()))
 }
