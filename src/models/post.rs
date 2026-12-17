@@ -25,6 +25,8 @@ pub struct Post {
     #[search(filterable, sortable)]
     pub published_at: Option<Timestamp>,
     pub cover_path: Option<String>,
+    pub source_name: Option<String>,
+    pub source_url: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -67,6 +69,11 @@ impl From<&Post> for Head {
             let url = laravel::url::to(&format!("/storage/{cover}"));
             head = head.og_image(OgImage::new(&url).alt(&post.title));
             schema = schema.image(url);
+        }
+
+        // First published elsewhere: tell search engines which page is the original...
+        if let Some(url) = &post.source_url {
+            head = head.canonical_url(url);
         }
 
         if let Some(published_at) = post.published_at {

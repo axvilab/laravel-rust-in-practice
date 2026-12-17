@@ -43,7 +43,7 @@ pub fn routes(route: &mut Router) {
             use crate::http::handlers::admin::{dashboard, drafts, published_posts};
 
             route.get("/dashboard", dashboard::show);
-            route.post("/drafts", drafts::store);
+            route.post("/drafts", drafts::store).precognitive();
 
             route.redirect("/", "/admin/posts");
             resource!(posts).except([Action::Show]);

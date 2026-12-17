@@ -16,11 +16,18 @@ pub struct Tag {
 }
 
 impl Tag {
-    /// "Rust, laravel , rust" -> the Rust and Laravel tags, created if missing
-    pub async fn from_list(list: &str) -> laravel::Result<Vec<Tag>> {
+    pub const MAX_LENGTH: usize = 30;
+
+    /// "Rust, laravel , " -> "Rust", "laravel"
+    pub fn split(list: &str) -> impl Iterator<Item = &str> {
+        list.split(',').map(str::trim).filter(|name| !name.is_empty())
+    }
+
+    /// "Rust", "laravel", "rust" -> the Rust and Laravel tags, created if missing
+    pub async fn from_names(names: impl Iterator<Item = &str>) -> laravel::Result<Vec<Tag>> {
         let mut tags: Vec<Tag> = Vec::new();
 
-        for name in list.split(',').map(str::trim).filter(|name| !name.is_empty()) {
+        for name in names {
             let slug = crate::support::slug(name);
 
             if tags.iter().any(|tag| tag.slug == slug) {
