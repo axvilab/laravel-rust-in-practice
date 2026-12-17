@@ -1,0 +1,14 @@
+{% for node in page.threads recursive %}
+    <li class="comment" id="comment-{{ node.id }}">
+        {% if node.visibility == "visible" %}
+            <strong>{{ node.comment.author.name if node.comment.author else node.comment.guest_name }}</strong>
+            {% if node.comment.author %}<span class="badge">author</span>{% endif %}
+            <time>{{ node.comment.created_at|date("%b %-d, %Y, %H:%M") }}</time>
+            <p>{{ node.comment.body }}</p>
+            <a class="reply" href="#comment-form" data-reply="{{ node.id }}">Reply</a>
+        {% else %}
+            <p class="placeholder">This comment was removed.</p>
+        {% endif %}
+        {% if node.replies %}<ul>{{ loop(node.replies) }}</ul>{% endif %}
+    </li>
+{% endfor %}

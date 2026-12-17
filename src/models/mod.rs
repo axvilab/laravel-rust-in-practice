@@ -4,7 +4,7 @@ mod subscriber;
 mod tag;
 mod user;
 
-pub use comment::{Comment, CommentFactory};
+pub use comment::{Comment, Commentable};
 pub use post::{Post, PostFactory, PostPolicy};
 pub use subscriber::{Subscriber, SubscriberFactory};
 pub use tag::{Tag, TagFactory};

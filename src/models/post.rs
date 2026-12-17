@@ -2,12 +2,13 @@ use laravel::auth::{Access, policy};
 use laravel::db::{self, Condition};
 use laravel::head::schema::{BlogPosting, Person};
 use laravel::head::{Head, OgImage, OgType};
-use laravel::model::{BelongsTo, BelongsToMany, HasMany, Draft, Faker, Hooks, IntoCreate, create, factory, model, update};
+use laravel::model::{BelongsTo, BelongsToMany, MorphMany, Draft, Faker, Hooks, IntoCreate, create, factory, model, update};
 use laravel::db::Builder;
 use laravel::prelude::*;
 use laravel::search::Searchable;
 use laravel::storage;
 use laravel::time::Timestamp;
+use laravel_comments::CommentModel;
 
 use crate::jobs::NotifySubscribers;
 use crate::models::{Comment, Tag, User};
@@ -35,8 +36,8 @@ pub struct Post {
     pub user: BelongsTo<Option<User>>,
     #[belongs_to_many]
     pub tags: BelongsToMany<Tag>,
-    #[has_many]
-    pub comments: HasMany<Comment>,
+    #[morph_many(Comment::commentable, filter = Comment::where_visible())]
+    pub comments: MorphMany<Comment>,
 }
 
 impl Post {
@@ -119,6 +120,9 @@ impl Hooks for Post {
     }
 
     async fn deleting(&self) -> laravel::Result<()> {
+        // A comment may belong to any model, so the database has no foreign key to do this for us...
+        Comment::on(self.clone()).delete().await?;
+
         if let Some(path) = &self.cover_path {
             storage::disk("public")?.delete(path).await?;
         }

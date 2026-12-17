@@ -1,14 +1,23 @@
 <section class="comments">
     <h2>Comments</h2>
 
-    <ul id="comments">
-        {% for comment in post.comments %}
-            {% include "comments.item" %}
-        {% endfor %}
-    </ul>
+    <ul id="comments">{% include "comments.threads" %}</ul>
 
     {% include "comments.form" %}
 </section>
+
+<script>
+    // "Reply" tells the form which comment it answers
+    document.getElementById("comments").addEventListener("click", (event) => {
+        const id = event.target.dataset.reply;
+        if (id) {
+            const form = document.getElementById("comment-form");
+            form.parent_id.value = id;
+            form.body.placeholder = "Your reply";
+            form.body.focus();
+        }
+    });
+</script>
 
 {% if realtime.key %}
     <script src="/js/pusher-8.4.0.min.js"></script>
@@ -22,10 +31,10 @@
             cluster: "",
         });
 
-        pusher.subscribe({{ ("posts." ~ post.id)|js }}).bind("comment.posted", (event) => {
-            // Our own comment is already on the page: htmx put it there
-            if (!document.getElementById("comment-" + event.comment_id)) {
-                document.getElementById("comments").insertAdjacentHTML("beforeend", event.html);
+        // Whatever happened to a comment, the answer is the same: read the threads again
+        pusher.subscribe({{ ("comments.post." ~ post.id)|js }}).bind_global((name) => {
+            if (!name.startsWith("pusher:")) {
+                htmx.ajax("GET", {{ url("/posts/" ~ post.slug ~ "/comments")|js }}, "#comments");
             }
         });
     </script>

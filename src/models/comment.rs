@@ -1,30 +1,25 @@
-use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
-use laravel::time::Timestamp;
+use laravel::db::Builder;
+use laravel::model::morph;
+use laravel::prelude::*;
 
-use crate::models::Post;
+use crate::models::{Post, User};
 
-#[model]
-pub struct Comment {
-    pub id: i64,
-    pub post_id: i64,
-    pub author_name: String,
-    pub body: String,
-    pub created_at: Timestamp,
-    pub updated_at: Timestamp,
-
-    #[belongs_to]
-    pub post: BelongsTo<Post>,
+/// What can be commented on.
+#[morph]
+pub enum Commentable {
+    Post(Post),
 }
 
-#[factory(Comment)]
-pub struct CommentFactory;
+laravel_comments::comment_model! {
+    pub struct Comment {
+        commentable: Commentable,
+        author: User,
+    }
+}
 
-impl CommentFactory {
-    fn definition(fake: &mut Faker) -> impl IntoCreate<Comment> {
-        create!(Comment {
-            post: Post::factory().published(),
-            author_name: fake.first_name(),
-            body: fake.sentence(),
-        })
+impl Comment {
+    /// The comments under this author's posts.
+    pub fn for_author(user_id: i64) -> Builder<Comment> {
+        Comment::query().has_where(Comment::commentable.of::<Post>(), Post::user_id.eq(user_id))
     }
 }

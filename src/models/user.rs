@@ -2,6 +2,7 @@ use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
+use laravel_comments::Commenter;
 use navis::PanelUser;
 
 use crate::models::Post;
@@ -25,6 +26,12 @@ pub struct User {
 
     #[has_many]
     pub posts: HasMany<Post>,
+}
+
+impl Commenter for User {
+    fn commenter_id(&self) -> i64 {
+        self.id
+    }
 }
 
 impl PanelUser for User {
