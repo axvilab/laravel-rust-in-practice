@@ -15,8 +15,7 @@ pub async fn home(cx: PageContext<User>) -> navis::Result<Page> {
         user.posts().filter(Post::is_published()).count(),
         user.posts().filter(Post::published_at.is_null()).count(),
         Subscriber::query().filter(Subscriber::is_confirmed()).count(),
-        Comment::query()
-            .has_where(Comment::post, Post::user_id.eq(user.id))
+        Comment::for_author(user.id)
             .filter(Comment::created_at.ge(laravel::now().minus(7.days())))
             .count(),
     )?;

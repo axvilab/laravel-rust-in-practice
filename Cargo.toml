@@ -10,6 +10,7 @@ publish = false
 name = "app"
 
 [dependencies]
+laravel-comments = { version = "0.7", features = ["postgres"] }
 laravel-rust = { version = "=0.7.0", default-features = false, features = ["inertia", "minijinja", "database-postgres", "search", "reverb"] }
 markdown = "1"
 mimalloc = "0.1"

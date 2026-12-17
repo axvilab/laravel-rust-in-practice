@@ -366,6 +366,7 @@ dependencies = [
 name = "blog"
 version = "0.1.0"
 dependencies = [
+ "laravel-comments",
  "laravel-rust",
  "markdown",
  "mimalloc",
@@ -2117,6 +2118,27 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "laravel-comments"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f9f1878884a4ffb0c0c5a2e95967a05bb7a7064a4164b69f834ca22c31767469"
+dependencies = [
+ "laravel-nestedset",
+ "laravel-rust",
+ "serde",
+]
+
+[[package]]
+name = "laravel-nestedset"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "21b1bc4f503b25ec9a39bb2978cc962d4c0f07656fccf7a8a5cb0846fa9cad2e"
+dependencies = [
+ "laravel-rust",
+ "serde",
 ]
 
 [[package]]

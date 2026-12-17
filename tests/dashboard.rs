@@ -1,6 +1,7 @@
 use app::models::{Comment, Post, Subscriber, User};
 use laravel::model::create;
 use laravel::testing::prelude::*;
+use laravel_comments::{Author, CommentModel};
 
 #[laravel::test]
 async fn the_dashboard_counts_the_authors_posts(app: Application) -> laravel::Result<()> {
@@ -11,8 +12,9 @@ async fn the_dashboard_counts_the_authors_posts(app: Application) -> laravel::Re
     Subscriber::factory().count(3).create().await?;
     Subscriber::factory().unconfirmed().create().await?;
     let own = Post::factory().published().for_(Post::user, &user).create().await?;
-    create!(Comment { post: &own, author_name: "Reader", body: "Mine" }).await?;
-    Comment::factory().create().await?;
+    let other = Post::factory().published().create().await?;
+    Comment::post(own, Author::user(&user), "Mine").await?;
+    Comment::post(other, Author::user(&user), "Elsewhere").await?;
 
     app.get("/admin/dashboard")
         .acting_as(&user)
@@ -33,8 +35,9 @@ async fn the_dashboard_counts_the_authors_posts(app: Application) -> laravel::Re
 async fn recent_comments_load_on_the_follow_up_request(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let post = create!(Post::factory().published() { user: &user, title: "My post" }).await?;
-    create!(Comment { post: &post, author_name: "Reader", body: "Great" }).await?;
-    Comment::factory().create().await?;
+    let other = Post::factory().published().create().await?;
+    Comment::post(post, Author::user(&user), "Great").await?;
+    Comment::post(other, Author::user(&user), "Elsewhere").await?;
 
     let page = app.get("/admin/dashboard").acting_as(&user).await.assert_inertia();
 

@@ -4,7 +4,7 @@ mod posts;
 mod subscribers;
 mod tags;
 
-pub use comments::Comments;
+pub use comments::{APPROVE, Comments};
 pub use posts::{PUBLISH, Posts, StorePost};
 pub use subscribers::Subscribers;
 pub use tags::{StoreTag, Tags};

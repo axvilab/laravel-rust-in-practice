@@ -4,6 +4,7 @@ use app::models::{Comment, Post, Tag, User};
 use laravel::model::create;
 use laravel::queue;
 use laravel::testing::prelude::*;
+use laravel_comments::{Author, CommentModel};
 use navis::testing::PanelTesting;
 
 #[laravel::test]
@@ -50,8 +51,8 @@ async fn an_author_sees_only_their_own(app: Application) -> laravel::Result<()> 
     let user = User::factory().create().await?;
     let mine = create!(Post::factory().published() { user: &user }).await?;
     let other = Post::factory().published().create().await?;
-    let comment = create!(Comment::factory() { post: &mine }).await?;
-    let elsewhere = create!(Comment::factory() { post: &other }).await?;
+    let comment = Comment::post(mine.clone(), Author::user(&user), "Mine").await?;
+    let elsewhere = Comment::post(other.clone(), Author::user(&user), "Elsewhere").await?;
     let panel = app.panel_as(&user);
 
     panel.list::<Posts>().await.assert_shows([&mine]).assert_missing([&other]);
